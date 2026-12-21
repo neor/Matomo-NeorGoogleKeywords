@@ -2,6 +2,17 @@
 
 New entries are added at the top. The current version is specified in `plugin.json`; validation results and limitations are documented in [TESTING.md](TESTING.md).
 
+## 1.3.1 — 2026-12-21
+
+### Changed
+
+- Extended Matomo compatibility to versions 5.14 and 6.x.
+
+### Fixed
+
+- Corrected date handling in the search phrases widget for explicit dates and website-local relative dates.
+- Updated the standalone translation test setup for PHP-DI 7.
+
 ## 1.2.0 — 2026-10-25
 
 ### Added

@@ -1,6 +1,6 @@
-# NeorGoogleKeywords 1.2.0
+# NeorGoogleKeywords 1.3.1
 
-[![Matomo](https://img.shields.io/badge/Matomo-%3E%3D5.14.0%20%3C6-orange)](https://matomo.org/)
+[![Matomo](https://img.shields.io/badge/Matomo-%3E%3D5.14.0%20%3C7-orange)](https://matomo.org/)
 [![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-777bb4)](https://php.net/)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-green)](LICENSE)
 
@@ -23,7 +23,7 @@ Explore the [sections, features and practical use cases](docs/plugin-overview.md
 
 ## Requirements
 
-- **Matomo**: `>=5.14.0,<6.0.0`
+- **Matomo**: `>=5.14.0,<7.0.0`
 - **PHP**: `>=8.1`, with cURL and OpenSSL.
 - **Administration**: SuperUser access to configure the connection and manage imports.
 

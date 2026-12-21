@@ -1,3 +1,9 @@
+# Matomo 6 compatibility (1.3.1) — 2026-12-21
+
+Verified on Matomo 6.0.1, PHP 8.4.27 and MariaDB 11.8.5. All nine standalone test scripts passed (339 checks), including translation setup with PHP-DI 7. The database and section suite passed 121 checks in a disposable MariaDB instance, including the widget's day, week, month, year and range selections, website-local relative dates and invalid calendar dates.
+
+Read-only checks on the configured Matomo instance confirmed that the widget renders each supported period and that the plugin reports no missing dependencies. PHP syntax and whitespace checks passed. DDEV, PHPCS and PHPStan were unavailable. Live Google API calls were not made.
+
 # Per-website credentials (1.2.0) — 2026-10-25
 
 All nine standalone test scripts passed on PHP 8.4.27 after adding per-website JSON keys. The expanded credentials test uses temporary synthetic files and a generated test signing key with mocked HTTP responses; it performs no Google API or database calls. It verifies site-specific selection, shared-key fallback, compatibility for callers without a website ID, invalid overrides without silent fallback, configuration with no shared key, token reuse within one site, token isolation when switching sites, and sequential cron-source imports using one reusable client with different site accounts.

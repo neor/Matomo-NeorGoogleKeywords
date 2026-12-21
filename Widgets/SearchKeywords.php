@@ -2,7 +2,6 @@
 namespace Piwik\Plugins\NeorGoogleKeywords\Widgets;
 
 use Piwik\Common;
-use Piwik\Date;
 use Piwik\Period\Factory;
 use Piwik\Piwik;
 use Piwik\Site;
@@ -41,8 +40,10 @@ class SearchKeywords extends Widget
                 throw new OperationalException(\Piwik\Piwik::translate('NeorGoogleKeywords_WidgetPeriodHelp'));
             }
             $timezone = (new Site($id))->getTimezone();
-            $period = Factory::build($periodName,
-                $periodName === 'range' ? $date : Date::factoryInTimezone($date, $timezone), $timezone);
+            if ($periodName !== 'range' && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) {
+                Settings::date($date);
+            }
+            $period = Factory::makePeriodFromQueryParams($timezone, $periodName, $date);
             $view['from'] = $period->getDateStart()->toString('Y-m-d');
             $view['to'] = $period->getDateEnd()->toString('Y-m-d');
             Settings::range($view['from'], $view['to'], 3660);

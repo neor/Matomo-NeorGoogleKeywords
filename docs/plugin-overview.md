@@ -66,6 +66,6 @@ CTR is calculated from clicks and impressions, and average position is weighted 
 
 ## Get started
 
-You need Matomo 5.14 or later within the 5.x series, PHP 8.1 or later with cURL and OpenSSL, and access to a Google Search Console property. A Matomo SuperUser configures the connection and imports; report readers need view access to the relevant website.
+You need Matomo 5.14 or later within the 5.x or 6.x series, PHP 8.1 or later with cURL and OpenSSL, and access to a Google Search Console property. A Matomo SuperUser configures the connection and imports; report readers need view access to the relevant website.
 
 Follow the [installation instructions](../README.md#installation), then use the [Google Cloud setup guide](google-cloud-setup.md) to create a service account and connect your property. Start with one imported day, confirm the results, then load the history you want to explore.

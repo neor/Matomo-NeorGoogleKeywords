@@ -29,7 +29,7 @@ function ngkTestTwigTranslations(\Twig\Environment $twig): void
 
 
 if (method_exists(\Piwik\Container\StaticContainer::class, 'push')) {
-    $container = new \Piwik\Container\Container();
+    $container = new \Piwik\Container\Container(new \DI\Definition\Source\DefinitionArray([]));
     $container->set(\Piwik\Translation\Translator::class, ngkTestTranslator());
     \Piwik\Container\StaticContainer::push($container);
 }

@@ -3,6 +3,7 @@
 namespace Piwik {
     class Config {
         public array $NeorGoogleKeywords=['property_1'=>'https://example.com/'];
+        public array $General = ['enabled_periods_API' => 'day,week,month,year,range'];
         public static function getInstance(): self { static $v;return $v??=new self(); }
     }
     class Piwik {
@@ -55,6 +56,7 @@ namespace {
     \Piwik\Plugin\Controller::$twig=new \Twig\Environment($loader,['autoescape'=>'html','strict_variables'=>true]);
     require_once __DIR__ . '/translations.php';
     ngkTestTwigTranslations(\Piwik\Plugin\Controller::$twig);
+    \Piwik\Container\StaticContainer::getContainer()->set(\Matomo\Cache\Transient::class, new \Matomo\Cache\Transient());
     $plugin=new \Piwik\Plugins\NeorGoogleKeywords\NeorGoogleKeywords();$plugin->install();
     $repo=new \Piwik\Plugins\NeorGoogleKeywords\Repository();$p='https://example.com/';
     $latest=\Piwik\Plugins\NeorGoogleKeywords\Settings::latest();
@@ -126,6 +128,44 @@ namespace {
     $html=(new \Piwik\Plugins\NeorGoogleKeywords\Controller())->index();
     check(str_contains($html,'максимум 7 дней') && count($repo->logs(1))===$before+1,'oversized web import rejected and logged before API');
     $_POST=[];$_SERVER['REQUEST_METHOD']='GET';
+    $widget = new class extends \Piwik\Plugins\NeorGoogleKeywords\Widgets\SearchKeywords {
+        protected function renderTemplate($template, array $variables = [])
+        {
+            return \Piwik\Plugin\Controller::$twig->render('@NeorGoogleKeywords/' . $template . '.twig', $variables);
+        }
+    };
+    $originalNow = \Piwik\Date::$now;
+    // At this instant the website is already on October 2, while UTC is still October 1.
+    \Piwik\Date::$now = strtotime('2026-10-01 22:30:00 UTC');
+    try {
+        foreach ([
+            ['day', '2026-09-29', '2026-09-29', '2026-09-29'],
+            ['week', '2026-09-29', '2026-09-28', '2026-10-04'],
+            ['month', '2026-09-29', '2026-09-01', '2026-09-30'],
+            ['year', '2026-09-29', '2026-01-01', '2026-12-31'],
+            ['range', '2026-09-29,2026-10-02', '2026-09-29', '2026-10-02'],
+            ['day', 'today', '2026-10-02', '2026-10-02'],
+            ['day', 'yesterday', '2026-10-01', '2026-10-01'],
+        ] as [$period, $date, $from, $to]) {
+            $_GET = ['idSite' => 1, 'period' => $period, 'date' => $date];
+            $_REQUEST = $_GET;
+            $html = $widget->render();
+            $dom = new \DOMDocument();
+            @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+            $xpath = new \DOMXPath($dom);
+            $link = $xpath->query('//a[contains(@href,"section=detail")]')->item(0);
+            check($link !== null && $xpath->query('//table[@class="dataTable"]')->length === 1,
+                'widget renders report for ' . $period . ' ' . $date);
+            parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $params);
+            check($params['from'] === $from && $params['to'] === $to,
+                'widget uses correct date boundaries for ' . $period . ' ' . $date);
+        }
+        $_GET = ['idSite' => 1, 'period' => 'day', 'date' => '2026-02-30'];
+        $_REQUEST = $_GET;
+        check(!str_contains($widget->render(), 'class="dataTable"'), 'widget rejects an impossible calendar date');
+    } finally {
+        \Piwik\Date::$now = $originalNow;
+    }
     \Piwik\Piwik::$admin=false;
     $_GET=['idSite'=>'1','section'=>'stream'];$_REQUEST=$_GET;
     $html=(new \Piwik\Plugins\NeorGoogleKeywords\Controller())->index();
